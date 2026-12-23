@@ -2,8 +2,6 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
-permissions:
-  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +15,35 @@ jobs:
         with:
           channel: stable
       - name: Unpack project
-        run: if [ -f stfs_tool.zip ]; then unzip -o stfs_tool.zip; fi
+        run: unzip -o stfs_tool.zip
       - name: Generate Android folder
         run: |
-          flutter create --platf
+          flutter create \
+            --project-name stfs_tool \
+            --org com.stfstool \
+            --platforms android \
+            .
+          rm -rf test analysis_options.yaml
+          F=android/app/src/main/AndroidManifest.xml
+          A=android.permission
+          S='/<application/i <uses-permission'
+          for p in \
+            INTERNET \
+            MANAGE_EXTERNAL_STORAGE \
+            READ_EXTERNAL_STORAGE \
+            WRITE_EXTERNAL_STORAGE
+          do
+            sed -i "$S android:name=\"$A.$p\"/>" $F
+          done
+          L=android:requestLegacyExternalStorage
+          sed -i "s/<application/& $L=\"true\"/" $F
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: >-
+          flutter build apk --release
+          --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stfs-tool-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error

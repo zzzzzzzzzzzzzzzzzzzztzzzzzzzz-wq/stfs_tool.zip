@@ -20,15 +20,4 @@ jobs:
         run: if [ -f stfs_tool.zip ]; then unzip -o stfs_tool.zip; fi
       - name: Generate Android folder
         run: |
-          flutter create --platforms=android --project-name stfs_tool --org com.stfstool .
-          rm -rf test analysis_options.yaml
-          P='<uses-permission android:name="android.permission.'
-          sed -i "s|<application|${P}INTERNET\"/>\n    ${P}MANAGE_EXTERNAL_STORAGE\"/>\n    ${P}READ_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\"/>\n    ${P}WRITE_EXTERNAL_STORAGE\" android:maxSdkVersion=\"29\"/>\n    <application android:requestLegacyExternalStorage=\"true\"|" android/app/src/main/AndroidManifest.xml
-      - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: stfs-tool-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
+          flutter create --platf
